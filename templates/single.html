@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Dự đoán một bệnh nhân</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f0f4f8;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .navbar-custom {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 14px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .navbar-custom .brand {
+            font-size: 17px;
+            font-weight: 700;
+            color: #1e293b;
+            text-decoration: none;
+        }
+
+        .navbar-custom .brand span {
+            color: #e84393;
+        }
+
+        .navbar-custom .nav-links a {
+            color: #64748b;
+            text-decoration: none;
+            font-size: 14px;
+            margin-left: 24px;
+            font-weight: 500;
+        }
+
+        .navbar-custom .nav-links a:hover,
+        .navbar-custom .nav-links a.active {
+            color: #1e293b;
+        }
+
+        .main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 36px 20px;
+        }
+
+        .page-label {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #e84393;
+            margin-bottom: 6px;
+        }
+
+        .page-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 4px;
+        }
+
+        .page-sub {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-bottom: 28px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .form-control,
+        .form-select {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            padding: 9px 13px;
+            color: #1e293b;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #e84393;
+            box-shadow: 0 0 0 3px rgba(232, 67, 147, 0.1);
+            outline: none;
+        }
+
+        .form-control::placeholder {
+            color: #cbd5e1;
+        }
+
+        /* MODEL TABS */
+        .model-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .model-tab {
+            flex: 1;
+            padding: 9px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .model-tab:hover {
+            border-color: #e84393;
+            color: #1e293b;
+        }
+
+        .model-tab.active {
+            border-color: #e84393;
+            background: #fdf2f8;
+            color: #e84393;
+            font-weight: 600;
+        }
+
+        /* SECTION */
+        .section-title {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 20px 0 14px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        .btn-predict {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #e84393, #7c3aed);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            margin-top: 8px;
+        }
+
+        .btn-predict:hover {
+            opacity: 0.88;
+        }
+
+        /* RESULT */
+        .result-empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 260px;
+            color: #cbd5e1;
+            text-align: center;
+            gap: 10px;
+        }
+
+        .result-empty .icon {
+            font-size: 40px;
+            opacity: 0.4;
+        }
+
+        .result-empty p {
+            font-size: 14px;
+            color: #94a3b8;
+        }
+
+        .result-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 26px;
+            font-weight: 700;
+            margin: 8px 0 20px;
+        }
+
+        .badge-alive {
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+        }
+
+        .badge-dead {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .dot-alive {
+            background: #16a34a;
+        }
+
+        .dot-dead {
+            background: #dc2626;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #f1f5f9;
+        }
+
+        .info-row .i-label {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .info-row .i-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .risk-high {
+            color: #dc2626 !important;
+        }
+
+        .risk-intermediate {
+            color: #d97706 !important;
+        }
+
+        .risk-low {
+            color: #16a34a !important;
+        }
+
+        .alert-err {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        /* FEATURE BARS */
+        .feature-item {
+            margin-bottom: 12px;
+        }
+
+        .feature-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 5px;
+        }
+
+        .feature-header span:last-child {
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .bar-track {
+            height: 6px;
+            background: #f1f5f9;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #e84393, #7c3aed);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="navbar-custom">
+        <a href="/" class="brand">Breast<span>Care</span> AI</a>
+        <div class="nav-links">
+            <a href="/">Trang chủ</a>
+            <a href="/single" class="active">Dự đoán một bệnh nhân</a>
+            <a href="/multiple">Dự đoán nhiều bệnh nhân</a>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="page-label">Breast Cancer Prediction</div>
+        <div class="page-title">Dự đoán và phân tích</div>
+        <div class="page-sub">Nhập thông tin bệnh nhân để dự đoán.</div>
+
+        {% if error %}<div class="alert-err">⚠ {{ error }}</div>{% endif %}
+
+        <div class="row g-4">
+
+            <!-- FORM -->
+            <div class="col-md-7">
+                <div class="card">
+                    <form method="POST" action="/predict">
+                        {% set f = form_data if form_data else {} %}
+
+                        <!-- MODEL TABS -->
+                        <div class="section-title">Chọn mô hình</div>
+                        <div class="model-tabs">
+                            <button type="button"
+                                class="model-tab {% if not f.get('model') or f.get('model')=='catboost' %}active{% endif %}"
+                                onclick="selectModel('catboost', this)">Categorical Boosting</button>
+                            <button type="button" class="model-tab {% if f.get('model')=='bagdt' %}active{% endif %}"
+                                onclick="selectModel('bagdt', this)">Bagging Decision Tree</button>
+                            <button type="button" class="model-tab {% if f.get('model')=='xgboost' %}active{% endif %}"
+                                onclick="selectModel('xgboost', this)">XGBoost</button>
+                        </div>
+                        <input type="hidden" name="model" id="modelInput" value="{{ f.get('model', 'catboost') }}">
+
+                        <!-- NUMERIC -->
+                        <div class="section-title">Chỉ số lâm sàng</div>
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <label class="form-label">Age</label>
+                                <input class="form-control" name="age" type="number" placeholder="e.g. 54"
+                                    value="{{ f.get('age','') }}" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Tumor Size (mm)</label>
+                                <input class="form-control" name="tumor_size" type="number" placeholder="e.g. 25"
+                                    value="{{ f.get('tumor_size','') }}" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Nodes Examined</label>
+                                <input class="form-control" name="regional_node_examined" type="number"
+                                    placeholder="e.g. 14" value="{{ f.get('regional_node_examined','') }}" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Nodes Positive</label>
+                                <input class="form-control" name="reginol_node_positive" type="number"
+                                    placeholder="e.g. 2" value="{{ f.get('reginol_node_positive','') }}" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Survival Months</label>
+                                <input class="form-control" name="survival_months" type="number" placeholder="e.g. 71"
+                                    value="{{ f.get('survival_months','') }}" required>
+                            </div>
+                        </div>
+
+                        <!-- CATEGORICAL -->
+                        <div class="section-title">Nhân khẩu học & Giai đoạn</div>
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <label class="form-label">Race</label>
+                                <select name="race" class="form-select" required>
+                                    <option value="">— Chọn —</option>
+                                    <option value="White" {% if f.get('race')=='White' %}selected{% endif %}>White
+                                    </option>
+                                    <option value="Black" {% if f.get('race')=='Black' %}selected{% endif %}>Black
+                                    </option>
+                                    <option value="Other" {% if f.get('race')=='Other' %}selected{% endif %}>Other
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Marital Status</label>
+                                <select name="marital_status" class="form-select" required>
+                                    <option value="">— Chọn —</option>
+                                    <option value="Married" {% if f.get('marital_status')=='Married' %}selected{% endif
+                                        %}>Married</option>
+                                    <option value="Single" {% if f.get('marital_status')=='Single' %}selected{% endif
+                                        %}>Single</option>
+                                    <option value="Divorced" {% if f.get('marital_status')=='Divorced' %}selected{%
+                                        endif %}>Divorced</option>
+                                    <option value="Widowed" {% if f.get('marital_status')=='Widowed' %}selected{% endif
+                                        %}>Widowed</option>
+                                    <option value="Separated" {% if f.get('marital_status')=='Separated' %}selected{%
+                                        endif %}>Separated</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label" aria-required="true">T Stage</label>
+                                <select name="t_stage" class="form-select" required>
+                                    <option value="">— Chọn —</option>
+                                    <option value="T1" {% if f.get('t_stage')=='T1' %}selected{% endif %}>T1</option>
+                                    <option value="T2" {% if f.get('t_stage')=='T2' %}selected{% endif %}>T2</option>
+                                    <option value="T3" {% if f.get('t_stage')=='T3' %}selected{% endif %}>T3</option>
+                                    <option value="T4" {% if f.get('t_stage')=='T4' %}selected{% endif %}>T4</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">N Stage</label>
+                                <select name="n_stage" class="form-select" required>
+                                    <option value="">— Chọn —</option>
+                                    <option value="N1" {% if f.get('n_stage')=='N1' %}selected{% endif %}>N1</option>
+                                    <option value="N2" {% if f.get('n_stage')=='N2' %}selected{% endif %}>N2</option>
+                                    <option value="N3" {% if f.get('n_stage')=='N3' %}selected{% endif %}>N3</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">6th Stage</label>
+                                <select name="6th_stage" class="form-select" required>
+                                    <option value="">— Chọn —</option>
+                                    <option value="IIA" {% if f.get('6th_stage')=='IIA' %}selected{% endif %}>IIA
+                                    </option>
+                                    <option value="IIB" {% if f.get('6th_stage')=='IIB' %}selected{% endif %}>IIB
+                                    </option>
+                                    <option value="IIIA" {% if f.get('6th_stage')=='IIIA' %}selected{% endif %}>IIIA
+                                    </option>
+                                    <option value="IIIB" {% if f.get('6th_stage')=='IIIB' %}selected{% endif %}>IIIB
+                                    </option>
+                                    <option value="IIIC" {% if f.get('6th_stage')=='IIIC' %}selected{% endif %}>IIIC
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Grade</label>
+                                <select name="grade" class="form-select" required>
+                                    <option value="">— Chọn —</option>
+                                    <option value="1" {% if f.get('grade')=='1' %}selected{% endif %}>Grade I</option>
+                                    <option value="2" {% if f.get('grade')=='2' %}selected{% endif %}>Grade II</option>
+                                    <option value="3" {% if f.get('grade')=='3' %}selected{% endif %}>Grade III</option>
+                                    <option value="4" {% if f.get('grade')=='4' %}selected{% endif %}>Grade IV</option>
+                                </select>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">A Stage</label>
+                                <select name="a_stage" class="form-select">
+                                    <option value="Regional" {% if not f.get('a_stage') or f.get('a_stage')=='Regional'
+                                        %}selected{% endif %}>Regional</option>
+                                    <option value="Distant" {% if f.get('a_stage')=='Distant' %}selected{% endif %}>
+                                        Distant</option>
+                                </select>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">Estrogen</label>
+                                <select name="estrogen_status" class="form-select">
+                                    <option value="Positive" {% if not f.get('estrogen_status') or
+                                        f.get('estrogen_status')=='Positive' %}selected{% endif %}>Positive</option>
+                                    <option value="Negative" {% if f.get('estrogen_status')=='Negative' %}selected{%
+                                        endif %}>Negative</option>
+                                </select>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">Progesterone</label>
+                                <select name="progesterone_status" class="form-select">
+                                    <option value="Positive" {% if not f.get('progesterone_status') or
+                                        f.get('progesterone_status')=='Positive' %}selected{% endif %}>Positive</option>
+                                    <option value="Negative" {% if f.get('progesterone_status')=='Negative' %}selected{%
+                                        endif %}>Negative</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-predict">Dự đoán →</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- RESULT -->
+            <div class="col-md-5">
+                <div class="card" style="min-height: 320px;">
+                    <div class="section-title">Kết quả dự đoán</div>
+
+                    {% if prediction %}
+                    <div class="result-badge {% if prediction == 'Alive' %}badge-alive{% else %}badge-dead{% endif %}">
+                        <span class="dot {% if prediction == 'Alive' %}dot-alive{% else %}dot-dead{% endif %}"></span>
+                        {{ prediction }}
+                    </div>
+
+                    <div class="info-row">
+                        <span class="i-label">Mức độ nguy cơ</span>
+                        <span
+                            class="i-value {% if risk == 'High' %}risk-high{% elif risk == 'Intermediate' %}risk-intermediate{% elif risk == 'Low' %}risk-low{% endif %}">
+                            {% if prediction == 'Dead' %}
+                            —
+                            {% elif risk == 'High' %}
+                            Nguy cơ cao
+                            {% elif risk == 'Intermediate' %}
+                            Nguy cơ trung bình
+                            {% elif risk == 'Low' %}
+                            Nguy cơ thấp
+                            {% else %}
+                            {{ risk }}
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="i-label">Mô hình</span>
+                        <span class="i-value">{{ model_name }}</span>
+                    </div>
+
+                    {% if form_data %}
+                    <div class="section-title" style="margin-top: 20px;">Thông tin đầu vào</div>
+                    {% set nums = [
+                    ('Age', form_data.get('age', 0)|int, 69),
+                    ('Tumor Size', form_data.get('tumor_size', 0)|int, 140),
+                    ('Nodes Examined', form_data.get('regional_node_examined', 0)|int, 61),
+                    ('Nodes Positive', form_data.get('reginol_node_positive', 0)|int, 46),
+                    ('Survival Months', form_data.get('survival_months', 0)|int, 107),
+                    ] %}
+                    {% for label, val, max_val in nums %}
+                    <div class="feature-item">
+                        <div class="feature-header">
+                            <span>{{ label }}</span>
+                            <span>{{ val }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+
+                    {% else %}
+                    <div class="result-empty">
+                        <div class="icon">⬡</div>
+                        <p>Hiện chưa có kết quả dự đoán<br><span style="font-size:12px;">Vui lòng điền thông tin và chọn
+                                Dự đoán</span></p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function selectModel(val, el) {
+            document.querySelectorAll('.model-tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('modelInput').value = val;
+        }
+    </script>
+</body>
+
+</html>

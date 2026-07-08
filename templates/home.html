@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Home — BreastCare AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f0f4f8;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+
+        .navbar-custom {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 14px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .navbar-custom .brand {
+            font-size: 17px;
+            font-weight: 700;
+            color: #1e293b;
+            text-decoration: none;
+        }
+
+        .navbar-custom .brand span {
+            color: #e84393;
+        }
+
+        .navbar-custom .nav-links a {
+            color: #64748b;
+            text-decoration: none;
+            font-size: 14px;
+            margin-left: 24px;
+            font-weight: 500;
+        }
+
+        .navbar-custom .nav-links a:hover,
+        .navbar-custom .nav-links a.active {
+            color: #1e293b;
+        }
+
+        /* HERO */
+        .hero {
+            text-align: center;
+            padding: 40px 10px 30px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: #fdf2f8;
+            color: #e84393;
+            border: 1px solid #fbcfe8;
+            border-radius: 20px;
+            padding: 5px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            font-weight: 700;
+            color: #1e293b;
+            letter-spacing: -1.5px;
+            line-height: 1.2;
+            margin-bottom: 16px;
+        }
+
+        .hero h1 span {
+            color: #e84393;
+        }
+
+        .hero p {
+            font-size: 16px;
+            color: #64748b;
+            line-height: 1.7;
+            margin-bottom: 40px;
+        }
+
+        /* NAV CARDS */
+        .nav-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 700px;
+            margin: 0 auto 60px;
+            padding: 0 20px;
+        }
+
+        .nav-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 28px 24px;
+            text-decoration: none;
+            text-align: left;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+            display: block;
+            border-top: 3px solid transparent;
+        }
+
+        .nav-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            border-top-color: #e84393;
+            text-decoration: none;
+        }
+
+        .nav-card .card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 16px;
+        }
+
+        .icon-single {
+            background: #fdf2f8;
+        }
+
+        .icon-multiple {
+            background: #f0fdf4;
+        }
+
+        .nav-card .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 6px;
+        }
+
+        .nav-card .card-desc {
+            font-size: 13px;
+            color: #94a3b8;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .card-link {
+            font-size: 13px;
+            font-weight: 600;
+            color: #e84393;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* INFO SECTION */
+        .info-section {
+            max-width: 700px;
+            margin: 0 auto 60px;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .info-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px 16px;
+            text-align: center;
+        }
+
+        .info-card .i-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .info-card .i-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 4px;
+        }
+
+        .info-card .i-desc {
+            font-size: 12px;
+            color: #94a3b8;
+            line-height: 1.5;
+        }
+
+        /* MODELS */
+        .model-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .model-chip {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .model-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .dot-cb {
+            background: #e84393;
+        }
+
+        .dot-bag {
+            background: #7c3aed;
+        }
+
+        .dot-xgb {
+            background: #3b82f6;
+        }
+
+        .model-chip .m-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .model-chip .m-desc {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        @media (max-width: 640px) {
+            .hero h1 {
+                font-size: 28px;
+            }
+
+            .nav-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .info-grid,
+            .model-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="navbar-custom">
+        <a href="/" class="brand">Breast<span>Care</span> AI</a>
+        <div class="nav-links">
+            <a href="/" class="active">Trang chủ</a>
+            <a href="/single">Dự đoán một bệnh nhân</a>
+            <a href="/multiple">Dự đoán nhiều bệnh nhân</a>
+        </div>
+    </div>
+
+    <!-- HERO -->
+    <div class="hero">
+        <h1>Breast Cancer<br><span>Prediction</span></h1>
+        <p>Hệ thống dự đoán khả năng sống sót của bệnh nhân ung thư vú và dự đoán nguy cơ tử vong dựa trên dữ liệu lâm
+            sàng, sử dụng các mô hình
+            Machine Learning được huấn luyện trên bộ dữ liệu SEER.</p>
+    </div>
+
+    <!-- NAV CARDS -->
+    <div class="nav-cards">
+        <a href="/single" class="nav-card">
+            <div class="card-icon icon-single">👤</div>
+            <div class="card-title">Dự đoán một bệnh nhân</div>
+            <div class="card-desc">Nhập thông tin một bệnh nhân và nhận kết quả dự đoán ngay lập tức cùng mức độ rủi ro.
+            </div>
+            <div class="card-link">Dự đoán ngay →</div>
+        </a>
+        <a href="/multiple" class="nav-card">
+            <div class="card-icon icon-multiple">📋</div>
+            <div class="card-title">Dự đoán nhiều bệnh nhân</div>
+            <div class="card-desc">Upload file CSV chứa nhiều bệnh nhân để dự đoán hàng loạt và xem thống kê tổng quan.
+            </div>
+            <div class="card-link">Upload CSV →</div>
+        </a>
+    </div>
+
+    <!-- ABOUT -->
+    <div class="info-section">
+        <div class="section-title">Về hệ thống</div>
+        <div class="info-grid" style="margin-bottom: 24px;">
+            <div class="info-card">
+                <div class="i-icon">🎯</div>
+                <div class="i-title">Dự đoán chính xác</div>
+                <div class="i-desc">Sử dụng 3 mô hình máy học mạnh để dự đoán Alive / Dead và phân tầng nguy cơ</div>
+            </div>
+            <div class="info-card">
+                <div class="i-icon">📊</div>
+                <div class="i-title">SEER Dataset</div>
+                <div class="i-desc">Huấn luyện trên 4.000 bệnh nhân từ cơ sở dữ liệu SEER Breast Cancer</div>
+            </div>
+            <div class="info-card">
+                <div class="i-icon">⚡</div>
+                <div class="i-title">Xử lý nhanh</div>
+                <div class="i-desc">Kết quả dự đoán tức thì cho cả đơn lẻ lẫn hàng trăm bệnh nhân</div>
+            </div>
+        </div>
+
+        <div class="section-title">Các mô hình sử dụng</div>
+        <div class="model-list">
+            <div class="model-chip">
+                <div class="model-dot dot-cb"></div>
+                <div>
+                    <div class="m-name">CatBoost</div>
+                    <div class="m-desc">CATEGORICAL BOOSTING</div>
+                </div>
+            </div>
+            <div class="model-chip">
+                <div class="model-dot dot-bag"></div>
+                <div>
+                    <div class="m-name">Bagging DT</div>
+                    <div class="m-desc">BAGGING WITH DECISION TREE</div>
+                </div>
+            </div>
+            <div class="model-chip">
+                <div class="model-dot dot-xgb"></div>
+                <div>
+                    <div class="m-name">XGBoost</div>
+                    <div class="m-desc">EXTREME GRADIENT BOOSTING</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
